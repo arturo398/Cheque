@@ -13,3 +13,23 @@ def monto_a_letras_completo(monto: float) -> str:
     
 def solo_letras(caracter):
     return caracter.isalpha() or caracter == " "
+
+#Ajusta el texto al ancho disponible dado haciendo saltos de linea cuando el texto es demasiado largo
+def draw_text_with_wrap(c, text, x, y, max_width, font="Helvetica", size=10):
+    c.setFont(font, size)
+    words = text.split()
+    line = ""
+    text_obj = c.beginText(x, y)
+    text_obj.setFont(font, size)
+
+    for word in words:
+        test_line = f"{line} {word}".strip()
+        if c.stringWidth(test_line, font, size) < max_width:
+            line = test_line
+        else:
+            text_obj.textLine(line)
+            line = word
+    if line:
+        text_obj.textLine(line)
+
+    c.drawText(text_obj)

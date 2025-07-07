@@ -2,23 +2,19 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.pdfgen import canvas
 import os
-from util import monto_a_letras_completo
+from util import monto_a_letras_completo, draw_text_with_wrap
 
 def generar_cheques(cheques, archivo_salida="cheques_generados.pdf"):
     ancho_hoja, alto_hoja = A4
     alto_cheque = 7.6 * cm
-    margen_izq = 2 * cm
-    margen_sup_inicial = alto_hoja - 3 * cm
+
 
     c = canvas.Canvas(archivo_salida, pagesize=A4)
 
-    logo_path = os.path.join("assets", "logo_oficial.png")
-    logo_width = 2 * cm
-    logo_height = 2 * cm
 
     for i, chq in enumerate(cheques):
-        offset_y = i * alto_cheque
-        base_y = margen_sup_inicial - offset_y
+        offset_y = i * 215
+        base_y =  offset_y
 
         # Datos cheque
         destinatario = chq["destinatario"]
@@ -26,23 +22,22 @@ def generar_cheques(cheques, archivo_salida="cheques_generados.pdf"):
         fecha = chq["fecha"]
 
         dia, mes, anio = fecha.split()
-        monto_num = f"${monto:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        monto_num = f"{monto:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
         monto_letras = monto_a_letras_completo(monto)
 
-        # Logo
-        if os.path.exists(logo_path):
-            c.drawImage(logo_path, margen_izq, base_y - 0.5 * cm, width=logo_width, height=logo_height, mask='auto')
-
-        # Fecha dividida
-        c.setFont("Helvetica", 9)
-        c.drawString(margen_izq + 3.5 * cm, base_y + 1.1 * cm, dia)
-        c.drawString(margen_izq + 5.5 * cm, base_y + 1.1 * cm, mes.capitalize())
-        c.drawString(margen_izq + 9 * cm, base_y + 1.1 * cm, anio)
-
-        # Cheque info
+        # Coordenadas absolutas ajustadas con offset
         c.setFont("Helvetica-Bold", 10)
-        c.drawString(margen_izq + 2 * cm, base_y - 0.2 * cm, destinatario)
-        c.drawString(margen_izq + 12 * cm, base_y - 0.2 * cm, monto_num)
-        c.drawString(margen_izq + 1.5 * cm, base_y - 2 * cm, monto_letras)
+        c.drawString(460, 820 - offset_y, monto_num)          # Monto en números
+        c.drawString(120, 790 - offset_y, dia)                # Día
+        c.drawString(180, 790 - offset_y, mes.capitalize())   # Mes
+        c.drawString(300, 790 - offset_y, anio)               # Año
+        c.drawString(120, 750 - offset_y, destinatario)       # Destinatario
+
+        c.setFont("Helvetica", 9)
+        x = 150
+        y = 700
+        max_width = 300  # en puntos (~10.5 cm aprox)
+
+        draw_text_with_wrap(c, monto_letras, x, y, max_width)       # Monto en letras
 
     c.save()
