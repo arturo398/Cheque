@@ -15,7 +15,7 @@ def solo_letras(caracter):
     return caracter.isalpha() or caracter == " "
 
 #Ajusta el texto al ancho disponible dado haciendo saltos de linea cuando el texto es demasiado largo
-def draw_text_with_wrap(c, text, x, y, max_width, font="Helvetica", size=10):
+def draw_text_with_wrap(c, text, x, y, max_width, font="Helvetica-Bold", size=9):
     c.setFont(font, size)
     words = text.split()
     line = ""
