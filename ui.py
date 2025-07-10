@@ -47,7 +47,7 @@ def build_ui(root):
 
     # Botón agregar
     ttk.Button(frame, text="➕ Agregar Cheque", command=agregar_cheque).grid(row=row, columnspan=2, pady=10)
-
+    root.bind("<Return>", lambda event: agregar_cheque())
     # Lista de cheques cargados
     tree = ttk.Treeview(root, columns=("N", "Destinatario", "Monto", "Fecha"), show="headings", height=6)
     for col in ("N", "Destinatario", "Monto", "Fecha"):
@@ -60,8 +60,8 @@ def build_ui(root):
     btn_frame = ttk.Frame(root)
     btn_frame.pack(pady=10)
 
-    ttk.Button(btn_frame, text="📄 Generar PDF con Cheques", command=generar_pdf).grid(row=0, column=0, padx=10)
-    ttk.Button(btn_frame, text="🖨️ Imprimir PDF", command=imprimir_pdf).grid(row=0, column=1, padx=10)
+    ttk.Button(btn_frame, text="📄 Generar PDF ", command=generar_pdf).grid(row=0, column=0, padx=10)
+    ttk.Button(btn_frame, text="🖨️ Imprimir", command=imprimir_pdf).grid(row=0, column=1, padx=10)
     ttk.Button(btn_frame, text="🧹 Limpiar Datos", command=limpiar_datos).grid(row=0, column=2, padx=10)
 
 def validar_letras(event):
@@ -71,7 +71,7 @@ def validar_letras(event):
 def agregar_cheque():
     global cheque_seleccionado_idx
 
-    destinatario = entry_destinatario.get()
+    destinatario = entry_destinatario.get().strip().title()
     monto_str = entry_monto.get()
     dia = entry_dia.get()
     mes = combo_mes.get()
@@ -155,6 +155,12 @@ def generar_pdf():
     messagebox.showinfo("Éxito", "PDF generado con los cheques cargados.")
 
 def imprimir_pdf():
+    if not cheques:
+        messagebox.showwarning("Sin cheques", "Agregá al menos un cheque antes de imprimir.")
+        return
+    
+    generar_cheques(cheques)  # 🟢 Esto asegura que el PDF esté actualizado
+    
     archivo = "cheques_generados.pdf"
     if os.path.exists(archivo):
         try:
