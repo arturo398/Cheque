@@ -14,7 +14,7 @@ def generar_cheques(cheques, archivo_salida="cheques_generados.pdf"):
 
 
     for i, chq in enumerate(cheques):
-        offset_y = i * 215
+        offset_y = i * 216
         base_y =  offset_y
 
         # Datos cheque
@@ -30,13 +30,13 @@ def generar_cheques(cheques, archivo_salida="cheques_generados.pdf"):
         c.setFont("Helvetica-Bold", 10)
         c.drawString(423, 818 - offset_y, monto_num)          # Monto en números
         c.setFont("Helvetica-Bold", 8)
-        c.drawString(158, 800 - offset_y, dia)                # Día
-        c.drawString(183, 800 - offset_y, mes.capitalize())   # Mes
+        c.drawString(162, 800 - offset_y, dia)                # Día
+        c.drawString(186, 800 - offset_y, mes.capitalize())   # Mes
         c.drawString(246, 800 - offset_y, anio)               # Año
-        c.drawString(174, 786 - offset_y, destinatario)       # Destinatario
+        c.drawString(176, 786 - offset_y, destinatario)       # Destinatario
 
         c.setFont("Helvetica-Bold", 9)
-        x = 216
+        x = 220
         y = 767 - offset_y
         max_width = 240  # en puntos (~10.5 cm aprox)
 
