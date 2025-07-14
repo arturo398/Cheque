@@ -8,33 +8,40 @@ from estilos import aplicar_estilos
 import locale
 
 cheques = []
-cheque_seleccionado_idx = None
 
+cheque_seleccionado_idx = None #Indice del cheque seleccionado para edicion
+
+#Establecer idioma local paa mostrar meses en español
 locale.setlocale(locale.LC_TIME, 'Spanish_Spain.1252')
 
 def build_ui(root):
+    #Aplicar estilos visuales
     aplicar_estilos()
+
+    # Crear la ventana principal y aplicar estilos
     root.title("Generador de Cheques Múltiples")
     root.geometry("600x550")
 
+    #Crear marco para el formulario de ingreso de cheques
     frame = ttk.LabelFrame(root, text="Nuevo Cheque", padding=10)
     frame.pack(padx=20, pady=10, fill="x")
 
-    # Entradas
+    # Campos de entrada
     global entry_destinatario, entry_monto, entry_dia, entry_anio, combo_mes, tree
 
     entry_destinatario = ttk.Entry(frame, width=30)
-    entry_destinatario.bind("<KeyPress>", validar_letras)
+    entry_destinatario.bind("<KeyPress>", validar_letras) #Validacion de letras
     entry_monto = ttk.Entry(frame, width=20)
     entry_dia = ttk.Entry(frame, width=5)
     entry_anio = ttk.Entry(frame, width=8)
+    entry_anio.set(date.today().strftime("%Y")) #Año actual como valor por defecto
     combo_mes = ttk.Combobox(frame, values=[
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
         width=10, state="readonly")
-    combo_mes.set(date.today().strftime("%B"))
+    combo_mes.set(date.today().strftime("%B")) #Mes actual como valor por defecto
 
-    # Layout de entrada
+    # Distribucion de campos en el grid
     row = 0
     for lbl, widget in [("Destinatario:", entry_destinatario),
                         ("Monto:", entry_monto),
@@ -47,7 +54,8 @@ def build_ui(root):
 
     # Botón agregar
     ttk.Button(frame, text="➕ Agregar Cheque", command=agregar_cheque).grid(row=row, columnspan=2, pady=10)
-    root.bind("<Return>", lambda event: agregar_cheque())
+    root.bind("<Return>", lambda event: agregar_cheque()) #Tambien con tecla Enter
+    
     # Lista de cheques cargados
     tree = ttk.Treeview(root, columns=("N", "Destinatario", "Monto", "Fecha"), show="headings", height=6)
     for col in ("N", "Destinatario", "Monto", "Fecha"):
@@ -65,10 +73,12 @@ def build_ui(root):
     ttk.Button(btn_frame, text="🧹 Limpiar Datos", command=limpiar_datos).grid(row=0, column=2, padx=10)
 
 def validar_letras(event):
+    #Evita que se ingresen caracteres no alfabéticos en el campo destinatario
     if not solo_letras(event.char) and event.keysym not in ('BackSpace', 'Tab'):
         return "break"
     
 def agregar_cheque():
+    #Agrega o edita un cheque de la lista
     global cheque_seleccionado_idx
 
     destinatario = entry_destinatario.get().strip().title()
@@ -77,6 +87,7 @@ def agregar_cheque():
     mes = combo_mes.get()
     anio = entry_anio.get()
 
+    #Validar campos vacios
     if not destinatario or not monto_str or not dia or not mes or not anio:
         messagebox.showerror("Error", "Por favor, completá todos los campos.")
         return
@@ -99,6 +110,7 @@ def agregar_cheque():
 
         cheque_nuevo = {"destinatario": destinatario, "monto": monto, "fecha": fecha}
 
+        #Editar o agregar
         if cheque_seleccionado_idx is not None:
             cheques[cheque_seleccionado_idx] = cheque_nuevo
             cheque_seleccionado_idx = None
@@ -115,6 +127,7 @@ def agregar_cheque():
         messagebox.showerror("Error", "El monto debe ser un número válido.")
 
 def seleccionar_cheque(event):
+    #Permite seleccionar un cheque de la tabla para editar
     global cheque_seleccionado_idx
 
     selected = tree.focus()
@@ -142,12 +155,14 @@ def seleccionar_cheque(event):
     entry_anio.insert(0, anio)
 
 def actualizar_lista_cheques():
+    #Actualiza el Treeview con los cheques cargados
     for row in tree.get_children():
         tree.delete(row)
     for i, chq in enumerate(cheques, 1):
         tree.insert("", "end", values=(i, chq["destinatario"], f"${chq['monto']:.2f}", chq["fecha"]))
 
 def generar_pdf():
+    #Generar un archivo PDF con los cheques cargados.
     if not cheques:
         messagebox.showwarning("Sin cheques", "Agregá al menos un cheque antes de generar el PDF.")
         return
@@ -155,6 +170,7 @@ def generar_pdf():
     messagebox.showinfo("Éxito", "PDF generado con los cheques cargados.")
 
 def imprimir_pdf():
+    #Imprime directamente el archivo pdf generado.
     if not cheques:
         messagebox.showwarning("Sin cheques", "Agregá al menos un cheque antes de imprimir.")
         return
@@ -171,11 +187,13 @@ def imprimir_pdf():
         messagebox.showwarning("Archivo no encontrado", "Primero generá el PDF de los cheques.")
 
 def limpiar_datos():
+    #Limpia todos los cheques cargados y los campos
     cheques.clear()
     actualizar_lista_cheques()
     limpiar_campos()
 
 def limpiar_campos():
+    #Vacia los campos del formulario
     global cheque_seleccionado_idx
     cheque_seleccionado_idx = None
     entry_destinatario.delete(0, tk.END)

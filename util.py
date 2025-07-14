@@ -7,9 +7,9 @@ def monto_a_letras_completo(monto: float) -> str:
     letras_centavos = num2words(centavos, lang='es').upper()
 
     if centavos > 0:
-        return f"{letras_enteros} PESOS CON {letras_centavos} CENTAVOS"
+        return f"{letras_enteros} CON {letras_centavos} "
     else:
-        return f"{letras_enteros} PESOS"
+        return f"{letras_enteros} "
     
 def solo_letras(caracter):
     return caracter.isalpha() or caracter == " "
