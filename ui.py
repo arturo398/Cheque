@@ -34,7 +34,7 @@ def build_ui(root):
     entry_monto = ttk.Entry(frame, width=20)
     entry_dia = ttk.Entry(frame, width=5)
     entry_anio = ttk.Entry(frame, width=8)
-    entry_anio.set(date.today().strftime("%Y")) #Año actual como valor por defecto
+    entry_anio.insert(0,date.today().strftime("%Y")) #Año actual como valor por defecto
     combo_mes = ttk.Combobox(frame, values=[
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
@@ -81,7 +81,7 @@ def agregar_cheque():
     #Agrega o edita un cheque de la lista
     global cheque_seleccionado_idx
 
-    destinatario = entry_destinatario.get().strip().title()
+    destinatario = entry_destinatario.get().strip().upper()
     monto_str = entry_monto.get()
     dia = entry_dia.get()
     mes = combo_mes.get()
