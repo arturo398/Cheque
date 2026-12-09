@@ -1,7 +1,13 @@
-__pycache__/
-*.pyc
-.venv/
-build/
+# Carpetas de compilación y respaldo
 dist/
-*.spec
+build/
+recursos/
+Version_anterior_2026-03-30/
+
+# Archivos de referencia y salida generada
+Con rayas.txt
 cheques_generados.pdf
+
+# Caché de Python
+__pycache__/
+*.py[cod]

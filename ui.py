@@ -1,26 +1,15 @@
-"""Interfaz gráfica y estado temporal de los cheques a emitir.
-
-El módulo conserva la lista de cheques y los controles de Tkinter en variables
-globales porque los comandos de los botones son funciones independientes.
-"""
-
-import os
 import tkinter as tk
-from datetime import date, datetime
-from tkinter import messagebox
-
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import *
-
+from tkinter import messagebox
+from datetime import date, datetime
 from cheque_generador import generar_cheques
 from util import solo_letras
+import os
 
-# Cada elemento contiene: destinatario, monto (float) y fecha como texto.
 cheques = []
-# Índice del cheque que se está editando; ``None`` indica una carga nueva.
 cheque_seleccionado_idx = None
 
-# Conversión entre el nombre mostrado en el selector y el número de mes.
 MESES = {
     "Enero": 1, "Febrero": 2, "Marzo": 3, "Abril": 4, "Mayo": 5, "Junio": 6,
     "Julio": 7, "Agosto": 8, "Septiembre": 9, "Octubre": 10, "Noviembre": 11, "Diciembre": 12
@@ -28,11 +17,6 @@ MESES = {
 MESES_INV = {v: k for k, v in MESES.items()}
 
 def build_ui(root):
-    """Construye y enlaza los controles de la ventana principal.
-
-    Los widgets de entrada se guardan como globales para que las acciones de
-    agregar, editar y limpiar puedan reutilizarlos.
-    """
     root.title("Generador de Cheques Múltiples")
     root.geometry("600x600")
 
@@ -40,7 +24,7 @@ def build_ui(root):
     frame.pack(padx=20, pady=10, fill="x")
 
     # Entradas
-    global entry_destinatario, entry_monto, entry_dia, entry_anio, combo_mes, tree
+    global entry_destinatario, entry_monto, entry_dia, entry_anio, combo_mes, combo_tipo, tree
 
     entry_destinatario = ttk.Entry(frame, width=30)
     entry_destinatario.bind("<KeyPress>", validar_letras)
@@ -57,9 +41,15 @@ def build_ui(root):
     entry_anio.insert(0, hoy.year)
     combo_mes.set(MESES_INV[hoy.month])
 
+    # Selector de tipo de cheque
+    combo_tipo = ttk.Combobox(frame, values=["Sin rayas", "Con rayas"],
+        width=12, state="readonly")
+    combo_tipo.set("Sin rayas")
+
     # Layout de entrada
     row = 0
-    for lbl, widget in [("Destinatario:", entry_destinatario),
+    for lbl, widget in [("Tipo de cheque:", combo_tipo),
+                        ("Destinatario:", entry_destinatario),
                         ("Monto:", entry_monto),
                         ("Día:", entry_dia),
                         ("Mes:", combo_mes),
@@ -89,15 +79,10 @@ def build_ui(root):
     ttk.Button(btn_frame, text="❌ Eliminar Sel.", command=eliminar_seleccionado, bootstyle="danger", width=15).grid(row=0, column=3, padx=6, ipady=5)
 
 def validar_letras(event):
-    """Bloquea caracteres no permitidos en el campo de destinatario."""
     if not solo_letras(event.char) and event.keysym not in ('BackSpace', 'Tab'):
         return "break"
     
 def agregar_cheque():
-    """Agrega un cheque nuevo o actualiza el cheque seleccionado.
-
-    También valida que la fecha exista y no sea anterior al día de ejecución.
-    """
     global cheque_seleccionado_idx
 
     destinatario = entry_destinatario.get().strip().upper()
@@ -145,7 +130,6 @@ def agregar_cheque():
         messagebox.showerror("Error", "El monto debe ser un número válido.")
 
 def seleccionar_cheque(event):
-    """Carga en el formulario el cheque seleccionado para permitir su edición."""
     global cheque_seleccionado_idx
 
     selected = tree.focus()
@@ -173,7 +157,6 @@ def seleccionar_cheque(event):
     entry_anio.insert(0, anio)
 
 def eliminar_seleccionado():
-    """Elimina de la lista el cheque actualmente seleccionado."""
     global cheque_seleccionado_idx
     if cheque_seleccionado_idx is not None:
         del cheques[cheque_seleccionado_idx]
@@ -184,7 +167,6 @@ def eliminar_seleccionado():
         messagebox.showwarning("Aviso", "Seleccioná un cheque de la lista para eliminar.")
 
 def actualizar_lista_cheques():
-    """Sincroniza la tabla visual con la lista interna de cheques."""
     for row in tree.get_children():
         tree.delete(row)
     for i, chq in enumerate(cheques, 1):
@@ -197,20 +179,18 @@ def actualizar_lista_cheques():
         tree.insert("", "end", values=(i, chq["destinatario"], monto_formateado, chq["fecha"]))
 
 def generar_pdf():
-    """Genera el PDF solo cuando existe al menos un cheque cargado."""
     if not cheques:
         messagebox.showwarning("Sin cheques", "Agregá al menos un cheque antes de generar el PDF.")
         return
-    generar_cheques(cheques)
+    generar_cheques(cheques, tipo=combo_tipo.get())
     messagebox.showinfo("Éxito", "PDF generado con los cheques cargados.")
 
 def imprimir_pdf():
-    """Regenera el PDF y solicita a Windows que lo envíe a impresión."""
     if not cheques:
         messagebox.showwarning("Sin cheques", "Agregá al menos un cheque antes de imprimir.")
         return
     
-    generar_cheques(cheques)  # 🟢 Esto asegura que el PDF esté actualizado
+    generar_cheques(cheques, tipo=combo_tipo.get())  # 🟢 Esto asegura que el PDF esté actualizado
     
     archivo = "cheques_generados.pdf"
     if os.path.exists(archivo):
@@ -222,13 +202,11 @@ def imprimir_pdf():
         messagebox.showwarning("Archivo no encontrado", "Primero generá el PDF de los cheques.")
 
 def limpiar_datos():
-    """Quita todos los cheques cargados y restablece el formulario."""
     cheques.clear()
     actualizar_lista_cheques()
     limpiar_campos()
 
 def limpiar_campos():
-    """Limpia el formulario y restituye la fecha actual como valor inicial."""
     global cheque_seleccionado_idx
     cheque_seleccionado_idx = None
 

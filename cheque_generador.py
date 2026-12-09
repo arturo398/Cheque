@@ -1,39 +1,53 @@
-"""Generación del PDF con los datos cargados en la interfaz.
-
-Las coordenadas usadas aquí corresponden al diseño físico del talonario y se
-expresan en puntos de ReportLab (1/72 de pulgada).
-"""
-
-import os
-
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.pdfgen import canvas
-
+import os
 from util import monto_a_letras_completo, draw_text_with_wrap
 
 
-def generar_cheques(cheques, archivo_salida="cheques_generados.pdf"):
-    """Crea un PDF A4 con hasta cuatro cheques apilados verticalmente.
+# ── Perfiles de coordenadas según modelo de cheque ──────────────────────────
 
-    Args:
-        cheques: Secuencia de diccionarios con ``destinatario``, ``monto`` y
-            ``fecha`` (en el formato ``dia Mes anio``).
-        archivo_salida: Ruta del PDF que se sobrescribirá con el resultado.
+COORDS_SIN_RAYAS = {
+    "offset_y_step": 216,
+    "monto_num":     (426, 822),
+    "dia":           (162, 800),
+    "mes":           (186, 800),
+    "anio":          (251, 800),
+    "destinatario":  (181, 785),
+    "letras_x":      220,
+    "letras_x_cont": 100,
+    "letras_y":      768,
+    "letras_max_w":  220,
+}
 
-    La plantilla actual usa cuatro posiciones de 216 puntos de alto; por eso
-    la interfaz limita la carga a cuatro cheques por hoja.
-    """
+COORDS_CON_RAYAS = {
+    "offset_y_step": 216,
+    "monto_num":     (380, 820),
+    "dia":           (109, 800),
+    "mes":           (136, 800),
+    "anio":          (193, 800),
+    "destinatario":  (133, 790),
+    "letras_x":      173,
+    "letras_x_cont": 90,
+    "letras_y":      770,
+    "letras_max_w":  220,
+}
+
+PERFILES = {
+    "Sin rayas": COORDS_SIN_RAYAS,
+    "Con rayas": COORDS_CON_RAYAS,
+}
+
+
+def generar_cheques(cheques, tipo="Sin rayas", archivo_salida="cheques_generados.pdf"):
+    coords = PERFILES.get(tipo, COORDS_SIN_RAYAS)
     ancho_hoja, alto_hoja = A4
     alto_cheque = 7.6 * cm
 
-
     c = canvas.Canvas(archivo_salida, pagesize=A4)
 
-
     for i, chq in enumerate(cheques):
-        offset_y = i * 216
-        base_y =  offset_y
+        offset_y = i * coords["offset_y_step"]
 
         # Se extraen aquí para mantener centralizado el contrato del diccionario.
         destinatario = chq["destinatario"]
@@ -46,22 +60,21 @@ def generar_cheques(cheques, archivo_salida="cheques_generados.pdf"):
 
         # Coordenadas de la plantilla, desplazadas para cada cheque de la hoja.
         c.setFont("Helvetica-Bold", 10)
-        c.drawString(426, 822 - offset_y, monto_num)          # Monto en números
+        c.drawString(coords["monto_num"][0], coords["monto_num"][1] - offset_y, monto_num)
+
         c.setFont("Helvetica-Bold", 8)
-        c.drawString(162, 800 - offset_y, dia)                # Día
-        c.drawString(186, 800 - offset_y, mes.capitalize())   # Mes
-        c.drawString(251, 800 - offset_y, anio)               # Año
-        c.drawString(181, 785 - offset_y, destinatario)       # Destinatario
+        c.drawString(coords["dia"][0], coords["dia"][1] - offset_y, dia)
+        c.drawString(coords["mes"][0], coords["mes"][1] - offset_y, mes.capitalize())
+        c.drawString(coords["anio"][0], coords["anio"][1] - offset_y, anio)
+        c.drawString(coords["destinatario"][0], coords["destinatario"][1] - offset_y, destinatario)
 
         c.setFont("Helvetica-Bold", 9)
-        x = 220
-        y = 768 - offset_y
-        max_width = 220  # en puntos (~10.5 cm aprox)
-
-        draw_text_with_wrap(c, monto_letras, x, y, max_width)       # Monto en letras
-
-   
+        draw_text_with_wrap(
+            c, monto_letras,
+            coords["letras_x"],
+            coords["letras_y"] - offset_y,
+            coords["letras_max_w"],
+            x_cont=coords.get("letras_x_cont"),
+        )
 
     c.save()
-
-    

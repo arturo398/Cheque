@@ -1,13 +1,6 @@
-"""Estilos alternativos para widgets ttk nativos.
-
-Actualmente la ventana usa ttkbootstrap, pero esta función queda disponible
-para una interfaz basada únicamente en tkinter.ttk.
-"""
-
 from tkinter import ttk
 
 def aplicar_estilos():
-    """Configura una apariencia uniforme para botones, campos y tabla ttk."""
     style = ttk.Style()
 
     style.configure("TButton", font=("Segoe UI", 10), padding=6)
